@@ -1,6 +1,6 @@
 ---
 title: 关于
-layout: page
+layout: about
 type: about
 date: 2026-05-08 20:13:33
 comments: false

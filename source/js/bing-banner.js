@@ -1,89 +1,59 @@
-/**
- * Bing 每日一图 · Banner 动态替换
- * -------------------------------------------------
- * 用 CORS 友好的第三方聚合 API 拉取当天 Bing 首页壁纸 URL，
- * 成功后替换 #banner 的 background-image；若网络或接口异常，
- * 保留 _config.fluid.yml 里配置的本地 default.png 作为兜底。
- */
+// 首页背景使用必应中国每日一图。没有成功载入图片时保留 Fluid 的本地背景。
 (function () {
   'use strict';
 
-  var PRIMARY_API = 'https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt=zh-CN';
-  var FALLBACK_IMG = 'https://bing.img.run/1920x1080.php';
-  var STORAGE_KEY = 'bing-banner-cache-v2';
-  // 每天切换图片的本地时刻（0-23）。早于这个时刻视为“上一天”的图。
-  var ROLLOVER_HOUR = 7;
+  const banner = document.getElementById('banner');
+  if (!banner || !document.querySelector('main .index-card')) return;
 
-  // 返回当前所处“Bing 日”的键；在 ROLLOVER_HOUR 之前算作前一天。
-  function currentDayKey() {
-    var now = new Date();
-    if (now.getHours() < ROLLOVER_HOUR) {
-      now.setDate(now.getDate() - 1);
-    }
-    return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-  }
-
-  function setBanner(url) {
-    var banner = document.getElementById('banner');
-    if (!banner || !url) return;
-    var preload = new Image();
-    preload.onload = function () {
-      banner.style.backgroundImage = "url('" + url + "')";
-    };
-    preload.onerror = function () {
-      if (url !== FALLBACK_IMG) setBanner(FALLBACK_IMG);
-    };
-    preload.src = url;
-  }
+  const API = 'https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt=zh-CN';
+  const STORAGE_KEY = 'bing-banner-cache-v2';
+  // 中国区图片的 end_date 对应北京时间的展示日期。
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }).replace(/-/g, '');
 
   function readCache() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      var obj = JSON.parse(raw);
-      if (!obj || !obj.url || obj.day !== currentDayKey()) return null;
-      return obj.url;
-    } catch (e) {
-      return null;
+      const item = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (item && item.end_date === today && item.url) return item;
+    } catch {
+      // 禁用本地存储时仍然可以直接获取图片。
     }
   }
 
-  function writeCache(url) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ url: url, day: currentDayKey() }));
-    } catch (e) { /* ignore */ }
-  }
-
-  function fetchBing() {
-    if (!('fetch' in window)) {
-      setBanner(FALLBACK_IMG);
-      return;
+  async function loadBanner() {
+    let item = readCache();
+    if (!item) {
+      const response = await fetch(API, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      if (!response.ok) return;
+      item = await response.json();
     }
-    fetch(PRIMARY_API, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (data && data.url) {
-          setBanner(data.url);
-          writeCache(data.url);
-        } else {
-          setBanner(FALLBACK_IMG);
-        }
-      })
-      .catch(function () { setBanner(FALLBACK_IMG); });
-  }
 
-  function init() {
-    var cached = readCache();
-    if (cached) {
-      setBanner(cached);
-      return;
+    const url = new URL(item.url);
+    if (!['https://www.bing.com', 'https://cn.bing.com'].includes(url.origin)) return;
+
+    const image = new Image();
+    image.src = url.href;
+    await image.decode();
+    banner.style.backgroundImage = 'url("' + url.href + '")';
+
+    if (item.copyright) {
+      const credit = document.createElement('span');
+      credit.className = 'bing-credit';
+      credit.textContent = item.copyright;
+      // Fluid 只对 #banner 做视差位移，署名跟随页头底边。
+      banner.parentElement.classList.add('has-bing-credit');
+      banner.after(credit);
     }
-    fetchBing();
+
+    if (item.end_date === today) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(item));
+      } catch {
+        // 缓存不可用不影响已显示的图片。
+      }
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  loadBanner().catch(() => {
+    // 网络或图片解码失败时不替换本地背景。
+  });
 })();

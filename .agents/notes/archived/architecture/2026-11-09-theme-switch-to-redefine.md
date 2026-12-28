@@ -1,6 +1,8 @@
 # Agent Note: 主题切换：Redefine
 
-Status: implemented
+Status: archived
+
+Superseded by [切换到 Fluid](../../implemented/architecture/2026-12-29-theme-switch-to-fluid.md).
 
 ## Problem
 

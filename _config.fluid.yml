@@ -17,12 +17,19 @@ navbar:
     - { key: "tag",      link: "/tags/",       icon: "iconfont icon-tags-fill" }
     - { name: "音乐",     link: "/music/",      icon: "iconfont icon-music" }
     - { key: "about",    link: "/about/",      icon: "iconfont icon-user-fill" }
+    - { name: "GitHub",  link: "https://github.com/7788dev", icon: "iconfont icon-github-fill", target: "_blank" }
 
-# 首页副标题（沿用站点 subtitle）
+# 首页由每日一句脚本填充，避免打字机同时改写副标题。
+fun_features:
+  typing:
+    scope: [post, archive, category, tag, about, links, page, '404']
+
 index:
+  banner_img: /img/default.png
+  banner_mask_alpha: 0.45
   slogan:
     enable: true
-    text: "属于我的思考"
+    text: '<span id="iciba-slogan" aria-live="polite">Looks Blog</span>'
 
 # 关于页头部
 about:
@@ -34,10 +41,10 @@ about:
     - { class: "iconfont icon-github-fill", link: "https://github.com/7788dev", tip: "GitHub" }
     - { class: "iconfont icon-rss", link: "/atom.xml", tip: "RSS 订阅" }
 
-# 文章页：开启 Giscus 评论
+# 保持文章评论关闭，保留下方 Giscus 配置
 post:
   comments:
-    enable: true
+    enable: false
     type: giscus
 
 # 评论插件：Giscus（沿用原配置的 GitHub Discussions）
@@ -65,9 +72,12 @@ footer:
     <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a>
   '
 
-# 自定义资源（仅保留音乐墙 + 页脚运行时间）
+# 自定义资源
 custom_css:
   - /css/music-wall.css
+  - /css/home-banner.css
 
 custom_js:
+  - /js/bing-banner.js
   - /js/site-uptime.js
+  - /js/iciba-slogan.js

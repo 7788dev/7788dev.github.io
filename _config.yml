@@ -91,15 +91,13 @@ pagination_dir: page
 ## include:/exclude: options only apply to the 'source/' folder
 include:
 exclude:
-  - "js/bing-banner.js"
-  - "js/iciba-slogan.js"
   - "js/premium-effects.js"
 ignore:
 
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: redefine
+theme: fluid
 
 # ------------------------------------------------------------------
 # SEO 相关
@@ -114,7 +112,7 @@ sitemap:
 baidusitemap:
   path: baidusitemap.xml
 
-# 站内搜索（ylion 主题内置 search 生成器，产出 search.xml 供主题搜索框使用）
+# ylion 的站内搜索配置，Fluid 的搜索由 _config.fluid.yml 控制
 search:
   path: search.xml
   field: all

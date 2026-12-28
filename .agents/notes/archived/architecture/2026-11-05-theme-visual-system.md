@@ -2,7 +2,7 @@
 
 Status: archived
 
-Superseded by [主题切换：Redefine](../../implemented/architecture/2026-11-09-theme-switch-to-redefine.md).
+Superseded by [主题切换：Redefine](2026-11-09-theme-switch-to-redefine.md).
 
 ## Problem
 
