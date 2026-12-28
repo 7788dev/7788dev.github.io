@@ -55,3 +55,5 @@ proposed 版骨架：`Problem / Proposal / Alternatives considered / Acceptance 
 ## 维护
 
 迁移文件时同步 Status 与相对链接。删除前检查入链与 Git 跟踪状态，未提交的唯一记录优先保留或归档。新增项目工作流时在此或根指南提供链接。
+
+项目工作流见[发布博客并验证线上页面](../skills/publish-blog/SKILL.md)。

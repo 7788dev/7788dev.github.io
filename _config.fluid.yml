@@ -25,8 +25,6 @@ fun_features:
     scope: [post, archive, category, tag, about, links, page, '404']
 
 index:
-  banner_img: /img/default.png
-  banner_mask_alpha: 0.45
   slogan:
     enable: true
     text: '<span id="iciba-slogan" aria-live="polite">Looks Blog</span>'
@@ -78,6 +76,5 @@ custom_css:
   - /css/home-banner.css
 
 custom_js:
-  - /js/bing-banner.js
   - /js/site-uptime.js
   - /js/iciba-slogan.js

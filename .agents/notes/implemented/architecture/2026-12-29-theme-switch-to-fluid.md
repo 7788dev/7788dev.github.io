@@ -12,9 +12,7 @@ Status: implemented
 
 首页副标题由[每日一句脚本](../../../../source/js/iciba-slogan.js)在访问时读取金山词霸当天的中英文，接口超时则保留站名。Fluid 打字效果只在其他页面启用，避免覆盖这两行文字。
 
-[首页背景脚本](../../../../source/js/bing-banner.js)通过 `bing.biturl.top` 获取必应中国每日一图的地址与署名。浏览器解码成功后才替换 Fluid 默认图，按北京时间缓存当天的图片信息。文章页和分类页保留原背景。
-
-图片署名与 `#banner` 并列，按页头底边定位。放在 `#banner` 内部会跟随视差滚动，被文章面板遮住。[首页样式](../../../../source/css/home-banner.css)在竖屏下为面板上移预留 1rem，调整 Fluid 的头图宽高比或箭头显示阈值时要同步检查这两个断点。
+首页沿用 Fluid 默认背景 `/img/default.png` 和 0.3 的遮罩透明度。[首页样式](../../../../source/css/home-banner.css)只调整每日一句的排版。
 
 ## Alternatives considered
 
@@ -24,7 +22,7 @@ Status: implemented
 
 **使用 Fluid 内置的副标题接口。** 金山词霸没有返回允许跨域读取 JSON 的响应头，因此使用沙箱 iframe 加载 JSONP，主页面只显示返回的文本。
 
-**直接从浏览器获取必应图片信息。** 必应的 `HPImageArchive.aspx` 没有返回跨域读取所需的响应头，因此使用支持跨域的接口获取信息，图片仍从必应加载。
+**必应每日一图。** 试用后站主更喜欢原背景。[站点配置](../../../../_config.yml)将[必应脚本](../../../../source/js/bing-banner.js)排除在发布文件之外，首页也不再请求壁纸或显示署名。
 
 ## Consequences
 
